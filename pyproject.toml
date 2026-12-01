@@ -30,10 +30,10 @@ __version__ = "0.0.0"
 [tool.poetry.dependencies]
 python = "^3.8"
 requests = ">=2,<3"
-arrow = ">=0.4.4,<1"
+arrow = ">=0.4.4,<2"
 pyparsing = ">=2.0,<3"
 clique = "==1.6.1"
-websocket-client = ">=0.40.0,<1"
+websocket-client = ">=0.40.0,<2"
 platformdirs = ">=4.0.0,<5"
 sphinx-notfound-page = "^1.0.4"
 
