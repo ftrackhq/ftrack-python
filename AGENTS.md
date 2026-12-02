@@ -9,7 +9,7 @@
 - **API Reference**: https://ftrack-python-api.readthedocs.io/en/stable/api_reference/index.html
 - **Package**: ftrack-python-api (distributed via PyPI)
 - **License**: Apache-2.0
-- **Python Support**: 3.8 - 3.13
+- **Python Support**: 3.10 - 3.14
 
 ## Architecture
 
@@ -89,7 +89,7 @@ source/ftrack_api/
 ## Development Setup
 
 ### Prerequisites
-- Python 3.8+
+- Python 3.10+
 - Poetry for dependency management
 - Git
 
@@ -204,7 +204,7 @@ poetry run twine check dist/*
 **GitHub Actions** (`.github/workflows/cicd.yml`):
 
 1. **check-formatting**: Black formatting validation
-2. **run-tests**: Matrix testing across Python 3.8-3.13
+2. **run-tests**: Matrix testing across Python 3.10-3.14
 3. **build**: Package distribution build
 4. **publish-test**: Deploy to test.pypi.org (on tag push)
 5. **publish-prod**: Deploy to pypi.org (on tag push, production env)

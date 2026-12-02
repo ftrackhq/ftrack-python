@@ -17,12 +17,12 @@ concurrency:
 
 jobs:
   check-formatting:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     container:
       image: python:3
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: Check formatting
         uses: psf/black@stable
         with:
@@ -31,15 +31,17 @@ jobs:
           version: "~= 24.0"
 
   run-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     name: Run tests (${{ matrix.python-version }})
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]
+        # Aligned with the VFX Reference Platform support window (CY2023-CY2026)
+        # plus the latest CPython release. See https://vfxplatform.com/
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
       - name: Run pytest
@@ -53,11 +55,13 @@ jobs:
           FTRACK_API_KEY: ${{ secrets.FTRACK_API_KEY_UNITTEST }}
 
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     name: Build package distribution
     steps:
-      - uses: actions/checkout@v1
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
       - name: Build
@@ -74,7 +78,7 @@ jobs:
 
   publish-test:
     name: Publish to PyPi (test)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     needs: [run-tests, build]
     if: startsWith(github.ref, 'refs/tags/v')
     environment:
@@ -89,7 +93,7 @@ jobs:
         run: |
           git checkout "${GITHUB_REF_NAME}"
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: "3.x"
       - name: Download package
@@ -105,7 +109,7 @@ jobs:
 
   publish-prod:
     name: Publish to PyPi (prod)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     needs: [run-tests, build]
     if: startsWith(github.ref, 'refs/tags/v')
     environment:
@@ -120,7 +124,7 @@ jobs:
         run: |
           git checkout "${GITHUB_REF_NAME}"
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: "3.x"
       - name: Download package
