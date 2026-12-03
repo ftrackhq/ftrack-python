@@ -5,7 +5,7 @@
 
 import os
 import re
-from pkg_resources import get_distribution, DistributionNotFound
+from importlib.metadata import version as get_version, PackageNotFoundError
 
 # -- General ------------------------------------------------------------------
 
@@ -16,7 +16,6 @@ extensions = [
     "sphinx.ext.intersphinx",
     "sphinx.ext.todo",
     "sphinx.ext.viewcode",
-    "lowdown",
     "notfound.extension",
 ]
 
@@ -32,10 +31,10 @@ copyright = "2014, ftrack"
 
 # contents of docs/conf.py
 try:
-    release = get_distribution("ftrack-python-api").version
+    release = get_version("ftrack-python-api")
     # take major/minor/patch
     VERSION = ".".join(release.split(".")[:3])
-except DistributionNotFound:
+except PackageNotFoundError:
     # package is not installed
     VERSION = "Unknown version"
 
