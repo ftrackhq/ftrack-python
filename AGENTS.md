@@ -117,10 +117,10 @@ Required for API access:
 
 **Runtime:**
 - `requests>=2,<3` - HTTP client
-- `arrow>=0.4.4,<1` - Date/time handling
-- `pyparsing>=2.0,<3` - Query language parser
-- `clique==1.6.1` - Sequence management
-- `websocket-client>=0.40.0,<1` - Event hub WebSocket
+- `arrow>=1.0,<2` - Date/time handling
+- `pyparsing>=3.0,<4` - Query language parser
+- `clique>=1.6.1,<3` - Sequence management
+- `websocket-client>=1.0,<2` - Event hub WebSocket
 - `platformdirs>=4.0.0,<5` - Platform-specific directories
 
 **Development:**
