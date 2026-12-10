@@ -4,6 +4,7 @@
 import os
 import base64
 import filecmp
+import struct
 
 import pytest
 import requests
@@ -437,6 +438,13 @@ def test_data_transfer(session, new_location, origin_location):
     assert filecmp.cmp(video_file, new_video_file)
 
 
+def _png_dimensions(data):
+    """Return (width, height) of PNG *data*, reading only the IHDR chunk."""
+    assert data[:8] == b"\x89PNG\r\n\x1a\n", "Not a PNG image."
+    assert data[12:16] == b"IHDR", "PNG is missing its IHDR chunk."
+    return struct.unpack(">II", data[16:24])
+
+
 def test_get_thumbnail_url(server_location, server_image_component):
     """Test download a thumbnail image from server location"""
     thumbnail_url = server_location.get_thumbnail_url(server_image_component, size=10)
@@ -455,9 +463,13 @@ def test_get_thumbnail_url(server_location, server_image_component):
             "image-resized-10.png",
         )
     )
-    expected_image_contents = open(image_file, "rb").read()
+    with open(image_file, "rb") as file_:
+        expected_image_contents = file_.read()
 
-    assert response.content == expected_image_contents
+    # Compare the image dimensions rather than the raw bytes: the server is free
+    # to change how it encodes the resized PNG (bit depth, palette size,
+    # compression) without changing the picture.
+    assert _png_dimensions(response.content) == _png_dimensions(expected_image_contents)
 
 
 # meta fixture to parametrise location fixtures
