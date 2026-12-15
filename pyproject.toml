@@ -66,4 +66,8 @@ include = [
 ]
 
 [tool.uv]
+# Only install packages that have been on PyPI for at least 14 days, as a guard
+# against freshly compromised releases.
 exclude-newer = "14d"
+# The TLS/HTTP stack is exempt (0d = no cutoff) so security fixes are not delayed.
+exclude-newer-package = { requests = "0d", urllib3 = "0d", certifi = "0d", idna = "0d", charset-normalizer = "0d", websocket-client = "0d" }
