@@ -30,7 +30,7 @@ jobs:
         with:
           options: "--check"
           src: .
-          version: "~= 24.0"
+          version: "~= 26.0"
 
   run-tests:
     runs-on: ubuntu-26.04

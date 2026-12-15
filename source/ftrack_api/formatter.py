@@ -10,7 +10,6 @@ import ftrack_api.collection
 import ftrack_api.symbol
 import ftrack_api.inspection
 
-
 #: Useful filters to pass to :func:`format`.`
 FILTER = {
     "ignore_unset": (lambda entity, name, value: value is not ftrack_api.symbol.NOT_SET)

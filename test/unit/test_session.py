@@ -591,10 +591,7 @@ def test_encode_entity_using_all_attributes_strategy(mocked_schema_session):
 
     encoded = mocked_schema_session.encode(new_foo, entity_attribute_strategy="all")
 
-    assert (
-        encoded
-        == textwrap.dedent(
-            """
+    assert encoded == textwrap.dedent("""
         {"__entity_type__": "Foo",
          "bars": [{"__entity_type__": "Bar", "id": "bar_unique_id"}],
          "boolean": false,
@@ -603,9 +600,7 @@ def test_encode_entity_using_all_attributes_strategy(mocked_schema_session):
          "integer": 42,
          "number": 12345678.9,
          "string": "abc"}
-    """
-        ).replace("\n", "")
-    )
+    """).replace("\n", "")
 
 
 def test_encode_entity_using_only_set_attributes_strategy(mocked_schema_session):
@@ -618,17 +613,12 @@ def test_encode_entity_using_only_set_attributes_strategy(mocked_schema_session)
         new_foo, entity_attribute_strategy="set_only"
     )
 
-    assert (
-        encoded
-        == textwrap.dedent(
-            """
+    assert encoded == textwrap.dedent("""
         {"__entity_type__": "Foo",
          "id": "a_unique_id",
          "integer": 42,
          "string": "abc"}
-    """
-        ).replace("\n", "")
-    )
+    """).replace("\n", "")
 
 
 def test_encode_computed_attribute_using_persisted_only_attributes_strategy(
@@ -645,16 +635,11 @@ def test_encode_computed_attribute_using_persisted_only_attributes_strategy(
         new_bar, entity_attribute_strategy="persisted_only"
     )
 
-    assert (
-        encoded
-        == textwrap.dedent(
-            """
+    assert encoded == textwrap.dedent("""
         {"__entity_type__": "Bar",
          "id": "bar_unique_id",
          "name": "myBar"}
-    """
-        ).replace("\n", "")
-    )
+    """).replace("\n", "")
 
 
 def test_encode_entity_using_only_modified_attributes_strategy(mocked_schema_session):
@@ -671,16 +656,11 @@ def test_encode_entity_using_only_modified_attributes_strategy(mocked_schema_ses
         new_foo, entity_attribute_strategy="modified_only"
     )
 
-    assert (
-        encoded
-        == textwrap.dedent(
-            """
+    assert encoded == textwrap.dedent("""
         {"__entity_type__": "Foo",
          "id": "a_unique_id",
          "string": "Modified"}
-    """
-        ).replace("\n", "")
-    )
+    """).replace("\n", "")
 
 
 def test_encode_entity_using_invalid_strategy(session, new_task):
@@ -728,8 +708,7 @@ def test_encode_operation_payload(session):
         ]
     )
 
-    expected = textwrap.dedent(
-        """
+    expected = textwrap.dedent("""
         [{{"action": "create",
          "entity_data": {{"__entity_type__": "FileComponent",
          "container": {{"__entity_type__": "SequenceComponent",
@@ -742,10 +721,7 @@ def test_encode_operation_payload(session):
          "members": [{{"__entity_type__": "FileComponent", "id": "{1[id]}"}}]}},
          "entity_key": ["{0[id]}"],
          "entity_type": "SequenceComponent"}}]
-    """.format(
-            sequence_component, file_component
-        )
-    ).replace("\n", "")
+    """.format(sequence_component, file_component)).replace("\n", "")
 
     assert encoded == expected
 

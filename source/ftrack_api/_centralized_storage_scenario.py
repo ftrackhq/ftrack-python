@@ -15,7 +15,6 @@ import ftrack_api
 import ftrack_api.structure.standard as _standard
 from ftrack_api.logging import LazyLogMessage as L
 
-
 scenario_name = "ftrack.centralized-storage"
 
 

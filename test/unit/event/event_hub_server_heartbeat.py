@@ -9,7 +9,6 @@ import argparse
 import ftrack_api
 from ftrack_api.event.base import Event
 
-
 RECEIVED = []
 
 

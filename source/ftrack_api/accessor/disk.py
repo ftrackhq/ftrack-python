@@ -218,7 +218,7 @@ def error_handler(**kw):
         yield
 
     except (OSError, IOError) as error:
-        (exception_type, exception_value, traceback) = sys.exc_info()
+        exception_type, exception_value, traceback = sys.exc_info()
         kw.setdefault("error", error)
 
         error_code = getattr(error, "errno")
