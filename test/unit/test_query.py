@@ -1,6 +1,5 @@
 # :coding: utf-8
 # :copyright: Copyright (c) 2015 ftrack
-from __future__ import division
 
 import math
 import decimal

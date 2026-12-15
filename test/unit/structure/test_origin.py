@@ -4,7 +4,7 @@
 import inspect
 
 import pytest
-import mock
+from unittest import mock
 
 import ftrack_api.structure.origin
 
