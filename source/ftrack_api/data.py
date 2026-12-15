@@ -1,7 +1,6 @@
 # :coding: utf-8
 # :copyright: Copyright (c) 2013 ftrack
 
-from builtins import object
 import os
 from abc import ABCMeta, abstractmethod
 import tempfile

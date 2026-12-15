@@ -1,9 +1,6 @@
 # :coding: utf-8
 # :copyright: Copyright (c) 2013 ftrack
 
-from builtins import str
-from builtins import range
-from builtins import object
 import collections.abc
 import urllib.parse
 import threading

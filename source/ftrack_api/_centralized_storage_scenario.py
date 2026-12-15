@@ -1,8 +1,6 @@
 # :coding: utf-8
 # :copyright: Copyright (c) 2016 ftrack
 
-from builtins import str
-from builtins import object
 import logging
 import json
 import sys

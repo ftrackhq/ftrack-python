@@ -15,8 +15,6 @@ memoisation of function using a global cache and standard key maker.
 
 """
 
-from builtins import str
-from builtins import object
 import functools
 import abc
 import collections.abc

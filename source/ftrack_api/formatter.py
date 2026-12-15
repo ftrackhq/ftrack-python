@@ -3,7 +3,6 @@
 import os
 import sys
 
-from builtins import str
 
 import ftrack_api.entity.base
 import ftrack_api.collection

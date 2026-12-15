@@ -1,10 +1,6 @@
 # :coding: utf-8
 # :copyright: Copyright (c) 2014 ftrack
 
-from builtins import zip
-from builtins import map
-from builtins import str
-from builtins import object
 import json
 import logging
 import collections.abc

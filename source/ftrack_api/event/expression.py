@@ -1,8 +1,6 @@
 # :coding: utf-8
 # :copyright: Copyright (c) 2014 ftrack
 
-from builtins import map
-from builtins import object
 from operator import eq, ne, ge, le, gt, lt
 
 from pyparsing import (
