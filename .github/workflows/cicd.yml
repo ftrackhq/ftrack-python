@@ -67,21 +67,17 @@ jobs:
     container: rockylinux:9
     steps:
       - name: Install system packages
-        run: dnf install -y git tar gzip
+        run: dnf install -y git tar gzip python3.11 python3.11-pip
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-      - name: Set up uv
-        uses: astral-sh/setup-uv@caf0cab7a618c569241d31dcd442f54681755d39 # v3.2.4
-        with:
-          version: "0.11.6"
-          enable-cache: false
-      - name: Set up Python
-        run: uv python install 3.11
+      - name: Install uv
+        # setup-uv breaks the container PATH on EL9, so install with the system pip.
+        run: python3.11 -m pip install uv==0.11.6
       - name: Sync dependencies
-        run: uv sync --all-groups --python 3.11
+        run: uv sync --all-groups --python /usr/bin/python3.11
       - name: Run pytest
-        run: uv run --python 3.11 python -m pytest --disable-pytest-warnings
+        run: uv run --python /usr/bin/python3.11 python -m pytest --disable-pytest-warnings
         env:
           FTRACK_SERVER: ${{ secrets.FTRACK_SERVER }}
           FTRACK_API_USER: ${{ secrets.FTRACK_API_USER }}
@@ -96,7 +92,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-14]
+        os: [windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
