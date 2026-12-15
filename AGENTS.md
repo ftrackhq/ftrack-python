@@ -9,7 +9,7 @@
 - **API Reference**: https://ftrack-python-api.readthedocs.io/en/stable/api_reference/index.html
 - **Package**: ftrack-python-api (distributed via PyPI)
 - **License**: Apache-2.0
-- **Python Support**: 3.8 - 3.13
+- **Python Support**: 3.10 - 3.14
 
 ## Architecture
 
@@ -89,7 +89,7 @@ source/ftrack_api/
 ## Development Setup
 
 ### Prerequisites
-- Python 3.8+
+- Python 3.10+
 - [uv](https://docs.astral.sh/uv/) for dependency management
 - Git
 
@@ -120,10 +120,10 @@ Required for API access:
 
 **Runtime:**
 - `requests>=2,<3` - HTTP client
-- `arrow>=0.4.4,<1` - Date/time handling
-- `pyparsing>=2.0,<3` - Query language parser
-- `clique==1.6.1` - Sequence management
-- `websocket-client>=0.40.0,<1` - Event hub WebSocket
+- `arrow>=1.0,<2` - Date/time handling
+- `pyparsing>=3.0,<4` - Query language parser
+- `clique>=1.6.1,<3` - Sequence management
+- `websocket-client>=1.0,<2` - Event hub WebSocket
 - `platformdirs>=4.0.0,<5` - Platform-specific directories
 
 **Development:**
@@ -207,7 +207,7 @@ uvx twine check dist/*
 **GitHub Actions** (`.github/workflows/cicd.yml`):
 
 1. **check-formatting**: Black formatting validation
-2. **run-tests**: Matrix testing across Python 3.8-3.13
+2. **run-tests**: Matrix testing across Python 3.10-3.14
 3. **build**: Package distribution build
 4. **publish-test**: Deploy to test.pypi.org (on tag push)
 5. **publish-prod**: Deploy to pypi.org (on tag push, production env)

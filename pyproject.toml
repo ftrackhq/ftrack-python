@@ -7,17 +7,16 @@ name = "ftrack-python-api"
 description = "Python API for ftrack."
 readme = "README.rst"
 license = { text = "Apache-2.0" }
-requires-python = ">=3.8,<4.0"
+requires-python = ">=3.10,<4.0"
 authors = [{ name = "ftrack", email = "support@ftrack.com" }]
 dynamic = ["version"]
 dependencies = [
     "requests>=2,<3",
-    "arrow>=0.4.4,<1",
-    "pyparsing>=2.0,<3",
-    "clique==1.6.1",
-    "websocket-client>=0.40.0,<1",
+    "arrow>=1.0,<2",
+    "pyparsing>=3.0.8,<4",
+    "clique>=1.6.1,<3",
+    "websocket-client>=1.0,<2",
     "platformdirs>=4.0.0,<5",
-    "sphinx-notfound-page>=1.0.4,<2",
 ]
 
 [project.urls]
@@ -32,7 +31,7 @@ dev = [
     "sphinx>=7.0.6,<8",
     "sphinx-rtd-theme>=2.0.0,<3",
     "wheel>=0.41.2,<1",
-    "lowdown>=0.1.0,<2",
+    "sphinx-notfound-page>=1.0.4,<2",
 ]
 test = [
     "pytest>=7.4.1,<8",
