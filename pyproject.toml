@@ -30,21 +30,20 @@ __version__ = "0.0.0"
 [tool.poetry.dependencies]
 python = "^3.10"
 requests = ">=2,<3"
-arrow = ">=0.4.4,<1"
-pyparsing = ">=2.0,<3"
-clique = "==1.6.1"
-websocket-client = ">=0.40.0,<1"
+arrow = ">=1.0,<2"
+pyparsing = ">=3.0.8,<4"
+clique = ">=1.6.1,<3"
+websocket-client = ">=1.0,<2"
 platformdirs = ">=4.0.0,<5"
-sphinx-notfound-page = "^1.0.4"
 
 [tool.poetry.group.dev.dependencies]
 black = "^24.0"
+sphinx-notfound-page = "^1.0.4"
 pre-commit = "^3.4.0"
 twine = "^5.1.1"
 sphinx = "^7.0.6"
 sphinx_rtd_theme = ">=2.0.0,<3"
 wheel = "^0.41.2"
-lowdown = ">=0.1.0,<2"
 
 [tool.poetry.group.test.dependencies]
 pytest = "^7.4.1"
