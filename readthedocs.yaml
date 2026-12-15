@@ -9,7 +9,7 @@ build:
     post_create_environment:
       # Install uv
       # https://docs.astral.sh/uv/
-      - pip install uv
+      - pip install uv==0.11.6
     post_install:
       # Install dependencies with the dev dependency group (which carries sphinx + theme).
       # VIRTUAL_ENV needs to be set manually for now.

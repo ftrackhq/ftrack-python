@@ -70,7 +70,8 @@ jobs:
         uses: astral-sh/setup-uv@caf0cab7a618c569241d31dcd442f54681755d39 # v3.2.4
         with:
           version: "0.11.6"
-          enable-cache: true
+          # No cache for the job that builds the release artifact.
+          enable-cache: false
       - name: Build
         run: uv build
       - name: Twine check
