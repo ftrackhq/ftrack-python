@@ -11,6 +11,7 @@ import concurrent.futures
 import logging
 import os
 import random
+import re
 import threading
 
 import requests
@@ -23,8 +24,38 @@ GIGABYTE = 1024 * MEGABYTE
 #: Maximum number of parts the server accepts for one upload.
 MAX_PARTS = 10000
 
+#: Default maximum number of parts uploaded concurrently.
+DEFAULT_CONCURRENCY = 6
+
+
+def _get_max_concurrency():
+    """Return maximum concurrency from the environment, or the default.
+
+    An invalid or non-positive value must not prevent importing the package, so
+    it is ignored with a warning.
+    """
+    value = os.getenv("FTRACK_API_UPLOAD_MAX_CONCURRENCY")
+    if not value:
+        return DEFAULT_CONCURRENCY
+
+    try:
+        concurrency = int(value)
+    except ValueError:
+        concurrency = 0
+
+    if concurrency < 1:
+        logger.warning(
+            "Ignoring invalid FTRACK_API_UPLOAD_MAX_CONCURRENCY %r, using %d.",
+            value,
+            DEFAULT_CONCURRENCY,
+        )
+        return DEFAULT_CONCURRENCY
+
+    return concurrency
+
+
 #: Maximum number of parts uploaded concurrently.
-MAX_CONCURRENCY = int(os.getenv("FTRACK_API_UPLOAD_MAX_CONCURRENCY", 0)) or 6
+MAX_CONCURRENCY = _get_max_concurrency()
 
 #: Maximum number of attempts per part, including the first one.
 MAX_ATTEMPTS = 16
@@ -37,6 +68,18 @@ MAX_DELAY = 64
 
 #: Random delay of up to this many seconds added to each retry.
 MAX_JITTER = 0.5
+
+
+_QUERY_STRING = re.compile(r"\?[^\s'\")]+")
+
+
+def redact_query_strings(text):
+    """Return *text* with URL query strings replaced by a placeholder.
+
+    Signed upload URLs carry their credentials in the query string, and
+    :mod:`requests` includes the full URL in its error messages.
+    """
+    return _QUERY_STRING.sub("?<redacted>", str(text))
 
 
 def get_chunk_size(file_size):
@@ -203,7 +246,7 @@ class _MultipartUpload(object):
                 logger.warning(
                     "Failed to upload part %d (%s), retrying in %.1f seconds.",
                     part_number,
-                    error,
+                    redact_query_strings(error),
                     wait,
                 )
                 if self._aborted.wait(wait):

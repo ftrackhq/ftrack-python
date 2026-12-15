@@ -2,6 +2,7 @@
 # :copyright: Copyright (c) 2026 ftrack
 
 import io
+import logging
 import threading
 
 import pytest
@@ -219,3 +220,63 @@ def test_failed_part_stops_retries_of_other_parts(fake_put, monkeypatch):
         _upload(b"x" * 6, _urls(2), chunk_size=3)
 
     assert sum(1 for url, _, _ in fake_put["calls"] if url == "part-2") == 1
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        (None, 6),
+        ("", 6),
+        ("4", 4),
+        ("abc", 6),
+        ("0", 6),
+        ("-3", 6),
+        ("2.5", 6),
+    ],
+)
+def test_max_concurrency_from_environment(monkeypatch, value, expected):
+    """An invalid value falls back to the default instead of failing import."""
+    if value is None:
+        monkeypatch.delenv("FTRACK_API_UPLOAD_MAX_CONCURRENCY", raising=False)
+    else:
+        monkeypatch.setenv("FTRACK_API_UPLOAD_MAX_CONCURRENCY", value)
+
+    assert uploader._get_max_concurrency() == expected
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        (
+            "503 Server Error for url: https://h.example/k?X-Amz-Signature=SECRET&a=b",
+            "503 Server Error for url: https://h.example/k?<redacted>",
+        ),
+        (
+            "Max retries exceeded with url: /bucket/key?X-Amz-Signature=SECRET (Caused by X)",
+            "Max retries exceeded with url: /bucket/key?<redacted> (Caused by X)",
+        ),
+        ("no query string here", "no query string here"),
+        ("Is this ok? yes", "Is this ok? yes"),
+    ],
+)
+def test_redact_query_strings(text, expected):
+    assert uploader.redact_query_strings(text) == expected
+
+
+def test_retry_warning_does_not_log_signed_url(fake_put, caplog):
+    """Signed URL credentials must not end up in the retry log message."""
+
+    def handler(url, body, attempt):
+        if attempt == 1:
+            raise requests.exceptions.ConnectionError(
+                "Max retries exceeded with url: /b/k?X-Amz-Signature=SECRET123"
+            )
+        return _Response(e_tag="e")
+
+    fake_put["handler"] = handler
+
+    with caplog.at_level(logging.WARNING, logger=uploader.logger.name):
+        _upload(b"x" * 9, _urls(3), chunk_size=3)
+
+    assert "retrying" in caplog.text
+    assert "SECRET123" not in caplog.text

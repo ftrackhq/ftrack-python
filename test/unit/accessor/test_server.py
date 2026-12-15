@@ -2,6 +2,7 @@
 # :copyright: Copyright (c) 2015 ftrack
 
 import os
+import traceback
 import uuid
 
 import pytest
@@ -199,6 +200,44 @@ def test_write_multipart_part_failure(
         http_file.close()
 
     assert session.complete_multipart_upload.call_count == 0
+
+
+def test_write_failure_does_not_expose_signed_url(
+    new_component, large_binary_data, session, mocker
+):
+    """Neither the message nor the traceback contains the URL signature."""
+    mocker.patch.object(
+        session,
+        "get_upload_metadata",
+        return_value={
+            "urls": [
+                {"part_number": number, "signed_url": "https://example.com"}
+                for number in range(1, 4)
+            ],
+            "upload_id": "upload-id",
+        },
+    )
+    mocker.patch.object(
+        ftrack_api._uploader,
+        "upload_parts",
+        side_effect=requests.exceptions.HTTPError(
+            "403 Client Error: Forbidden for url: "
+            "https://example.com/key?X-Amz-Signature=SECRET123"
+        ),
+    )
+    mocker.patch.object(session, "complete_multipart_upload")
+
+    accessor = ftrack_api.accessor.server._ServerAccessor(session)
+    http_file = accessor.open(new_component["id"], mode="wb")
+    http_file.write(large_binary_data)
+
+    with pytest.raises(
+        ftrack_api.exception.AccessorOperationFailedError, match="403"
+    ) as exc_info:
+        http_file.close()
+
+    assert "SECRET123" not in str(exc_info.value)
+    assert "SECRET123" not in "".join(traceback.format_exception(exc_info.value))
 
 
 def test_write_too_large_file(new_component, random_binary_data, session, mocker):

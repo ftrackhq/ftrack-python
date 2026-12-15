@@ -160,9 +160,14 @@ class ServerFile(String):
                 )
                 response.raise_for_status()
         except Exception as error:
+            # Error messages from requests include the signed upload URL. Redact
+            # its query string and drop the chained exception, which would print
+            # the original message in tracebacks.
             raise ftrack_api.exception.AccessorOperationFailedError(
-                "Failed to put file to server: {0}.".format(error)
-            )
+                "Failed to put file to server: {0}.".format(
+                    ftrack_api._uploader.redact_query_strings(error)
+                )
+            ) from None
 
         self.seek(position)
 
