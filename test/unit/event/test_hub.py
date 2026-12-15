@@ -278,9 +278,10 @@ def test_connect_missing_required_transport(session, mocker, caplog):
 
     mocker.patch.object(event_hub, "_get_socket_io_session", _get_socket_io_session)
 
-    with caplog.at_level(logging.DEBUG) as log_ctx, pytest.raises(
-        ftrack_api.exception.EventHubConnectionError
-    ) as exception_ctx:
+    with (
+        caplog.at_level(logging.DEBUG) as log_ctx,
+        pytest.raises(ftrack_api.exception.EventHubConnectionError) as exception_ctx,
+    ):
         event_hub.connect()
 
     assert "Server does not support websocket sessions." in str(caplog.text)

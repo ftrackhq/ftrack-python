@@ -9,7 +9,7 @@
 - **API Reference**: https://ftrack-python-api.readthedocs.io/en/stable/api_reference/index.html
 - **Package**: ftrack-python-api (distributed via PyPI)
 - **License**: Apache-2.0
-- **Python Support**: 3.8 - 3.13
+- **Python Support**: 3.10 - 3.14
 
 ## Architecture
 
@@ -89,21 +89,24 @@ source/ftrack_api/
 ## Development Setup
 
 ### Prerequisites
-- Python 3.8+
-- Poetry for dependency management
+- Python 3.10+
+- [uv](https://docs.astral.sh/uv/) for dependency management
 - Git
 
 ### Installation
 
 ```bash
-# Install dependencies
-poetry install
+# Install runtime + all dependency groups (dev + test)
+uv sync --all-groups
 
-# Install with dev dependencies
-poetry install --with dev
+# Install runtime only
+uv sync --no-default-groups
 
-# Install with test dependencies
-poetry install --with test
+# Install with only the dev group
+uv sync --group dev
+
+# Install with only the test group
+uv sync --group test
 ```
 
 ### Environment Variables
@@ -117,10 +120,10 @@ Required for API access:
 
 **Runtime:**
 - `requests>=2,<3` - HTTP client
-- `arrow>=0.4.4,<1` - Date/time handling
-- `pyparsing>=2.0,<3` - Query language parser
-- `clique==1.6.1` - Sequence management
-- `websocket-client>=0.40.0,<1` - Event hub WebSocket
+- `arrow>=1.0,<2` - Date/time handling
+- `pyparsing>=3.0,<4` - Query language parser
+- `clique>=1.6.1,<3` - Sequence management
+- `websocket-client>=1.0,<2` - Event hub WebSocket
 - `platformdirs>=4.0.0,<5` - Platform-specific directories
 
 **Development:**
@@ -141,16 +144,16 @@ Required for API access:
 
 ```bash
 # Run all tests
-poetry run pytest
+uv run pytest
 
 # Run with coverage
-poetry run pytest --cov=ftrack_api
+uv run pytest --cov=ftrack_api
 
 # Run specific test file
-poetry run pytest test/unit/test_session.py
+uv run pytest test/unit/test_session.py
 
 # Disable warnings (CI mode)
-poetry run pytest --disable-pytest-warnings
+uv run pytest --disable-pytest-warnings
 ```
 
 ### Test Structure
@@ -184,19 +187,19 @@ test/
 
 ### Version Management
 
-Uses **poetry-dynamic-versioning** for automatic versioning:
+Uses **hatch-vcs** (via the `hatchling` build backend) for automatic versioning:
 - Version extracted from git tags
 - Format: `v{major}.{minor}.{patch}` (e.g., v2.5.1)
-- Written to `source/ftrack_api/_version.py`
+- Written to `source/ftrack_api/_version.py` at build time
 
 ### Building
 
 ```bash
 # Build wheel
-poetry build --format=wheel
+uv build --wheel
 
 # Validate distribution
-poetry run twine check dist/*
+uvx twine check dist/*
 ```
 
 ### CI/CD Pipeline
@@ -204,7 +207,7 @@ poetry run twine check dist/*
 **GitHub Actions** (`.github/workflows/cicd.yml`):
 
 1. **check-formatting**: Black formatting validation
-2. **run-tests**: Matrix testing across Python 3.8-3.13
+2. **run-tests**: Matrix testing across Python 3.10-3.14
 3. **build**: Package distribution build
 4. **publish-test**: Deploy to test.pypi.org (on tag push)
 5. **publish-prod**: Deploy to pypi.org (on tag push, production env)
@@ -272,7 +275,7 @@ ftrack_api.mixin(entity, CustomMixin, name='CustomEntity')
 ## Important Files & Locations
 
 ### Configuration
-- `pyproject.toml` - Poetry project config, dependencies
+- `pyproject.toml` - PEP 621 project config (build via `hatchling` + `hatch-vcs`), runtime + dev/test dependency groups
 - `pytest.ini` - Test configuration
 - `.pre-commit-config.yaml` - Pre-commit hooks
 - `setup.cfg` - Legacy setuptools config
@@ -325,13 +328,13 @@ ftrack_api.mixin(entity, CustomMixin, name='CustomEntity')
 
 ```bash
 # Runtime dependency
-poetry add package-name
+uv add package-name
 
 # Dev dependency
-poetry add --group dev package-name
+uv add --group dev package-name
 
 # Test dependency
-poetry add --group test package-name
+uv add --group test package-name
 ```
 
 ## Integration Points
