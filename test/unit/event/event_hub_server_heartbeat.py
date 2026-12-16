@@ -64,7 +64,7 @@ def main(arguments=None):
     elif namespace.mode == "subscribe":
         session.event_hub.subscribe("topic={0}".format(namespace.topic), callback)
         session.event_hub.wait(
-            duration=(((message_count - 1) * sleep_time_per_message) + 15)
+            duration=(((message_count - 1) * sleep_time_per_message) + 45)
         )
 
         if len(RECEIVED) != message_count:
