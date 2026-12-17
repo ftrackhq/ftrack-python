@@ -11,7 +11,7 @@ requires-python = ">=3.10,<4.0"
 authors = [{ name = "ftrack", email = "support@ftrack.com" }]
 dynamic = ["version"]
 dependencies = [
-    "requests>=2,<3",
+    "requests>=2.32.4,<3",
     "arrow>=1.0,<2",
     "pyparsing>=3.0.8,<4",
     "clique>=1.6.1,<3",
@@ -25,16 +25,16 @@ Documentation = "https://developer.ftrack.com/api-clients/python/"
 
 [dependency-groups]
 dev = [
-    "black>=24.0,<25",
-    "pre-commit>=3.4.0,<4",
-    "twine>=5.1.1,<6",
-    "sphinx>=7.0.6,<8",
+    "black>=26.3.1,<27",
+    "pre-commit>=3.4.0,<5",
+    "twine>=5.1.1,<7",
+    "sphinx>=7.0.6,<9",
     "sphinx-rtd-theme>=2.0.0,<3",
-    "wheel>=0.41.2,<1",
+    "wheel>=0.46.2,<1",
     "sphinx-notfound-page>=1.0.4,<2",
 ]
 test = [
-    "pytest>=7.4.1,<8",
+    "pytest>=9.0.3,<10",
     "pytest-mock>=3.11.1,<4",
     "mock>=5.1.0,<6",
     "flaky>=3.7.0,<4",
@@ -66,4 +66,8 @@ include = [
 ]
 
 [tool.uv]
+# Only install packages that have been on PyPI for at least 14 days, as a guard
+# against freshly compromised releases.
 exclude-newer = "14d"
+# The TLS/HTTP stack is exempt (0d = no cutoff) so security fixes are not delayed.
+exclude-newer-package = { requests = "0d", urllib3 = "0d", certifi = "0d", idna = "0d", charset-normalizer = "0d", websocket-client = "0d" }

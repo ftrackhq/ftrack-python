@@ -38,7 +38,7 @@ class QueryResult(collections.abc.Sequence):
         self._session = session
         self._results = []
 
-        (self._expression, self._offset, self._limit) = self._extract_offset_and_limit(
+        self._expression, self._offset, self._limit = self._extract_offset_and_limit(
             expression
         )
 

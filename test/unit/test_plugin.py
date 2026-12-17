@@ -15,15 +15,11 @@ import ftrack_api.plugin
 def valid_plugin(temporary_path):
     """Return path to directory containing a valid plugin."""
     with open(os.path.join(temporary_path, "plugin.py"), "w") as file_object:
-        file_object.write(
-            textwrap.dedent(
-                """
+        file_object.write(textwrap.dedent("""
             from __future__ import print_function
             def register(*args, **kw):
                 print("Registered", args, kw)
-        """
-            )
-        )
+        """))
 
     return temporary_path
 
@@ -32,18 +28,14 @@ def valid_plugin(temporary_path):
 def python_non_plugin(temporary_path):
     """Return path to directory containing Python file that is non plugin."""
     with open(os.path.join(temporary_path, "non.py"), "w") as file_object:
-        file_object.write(
-            textwrap.dedent(
-                """
+        file_object.write(textwrap.dedent("""
             from __future__ import print_function
 
             print("Not a plugin")
 
             def not_called():
                 print("Not called")
-        """
-            )
-        )
+        """))
 
     return temporary_path
 
@@ -75,15 +67,11 @@ def plugin(request, temporary_path):
     output = re.sub("\*\*kwargs", "sorted(kwargs.items())", output)
 
     with open(os.path.join(temporary_path, "plugin.py"), "w") as file_object:
-        content = textwrap.dedent(
-            """
+        content = textwrap.dedent("""
             from __future__ import print_function
             def register({}):
                 print({})
-        """.format(
-                specification, output
-            )
-        )
+        """.format(specification, output))
         file_object.write(content)
 
     return temporary_path
@@ -191,26 +179,18 @@ def test_discover_plugin_varying_signatures(temporary_path, capsys):
     """Discover multiple plugins with varying signatures."""
 
     with open(os.path.join(temporary_path, "plugin_a.py"), "w") as file_object:
-        file_object.write(
-            textwrap.dedent(
-                """
+        file_object.write(textwrap.dedent("""
             from __future__ import print_function
             def register(a):
                 print((a,))
-        """
-            )
-        )
+        """))
 
     with open(os.path.join(temporary_path, "plugin_b.py"), "w") as file_object:
-        file_object.write(
-            textwrap.dedent(
-                """
+        file_object.write(textwrap.dedent("""
             from __future__ import print_function
             def register(a, b=False):
                 print((a,), {'b': b})
-        """
-            )
-        )
+        """))
 
     ftrack_api.plugin.discover([temporary_path], (True,), {"b": True})
 
