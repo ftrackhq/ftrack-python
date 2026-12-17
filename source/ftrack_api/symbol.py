@@ -4,9 +4,6 @@
 import os
 
 
-from builtins import object
-
-
 class Symbol(object):
     """A constant symbol."""
 

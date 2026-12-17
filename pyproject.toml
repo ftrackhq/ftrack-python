@@ -36,7 +36,6 @@ dev = [
 test = [
     "pytest>=9.0.3,<10",
     "pytest-mock>=3.11.1,<4",
-    "mock>=5.1.0,<6",
     "flaky>=3.7.0,<4",
     "termcolor>=1.1.0,<2",
 ]

@@ -135,7 +135,6 @@ Required for API access:
 **Testing:**
 - `pytest` - Test framework
 - `pytest-mock` - Mocking support
-- `mock` - Mock objects
 - `flaky` - Retry flaky tests
 
 ## Testing
@@ -174,7 +173,6 @@ test/
 
 - **pytest.ini**: Test discovery patterns, JUnit XML output
 - Tests write reports to `test-reports/junit.xml`
-- Mock mode available via `mock_use_standalone_module = true`
 
 ### Important Test Notes
 

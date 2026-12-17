@@ -1,11 +1,6 @@
 # :coding: utf-8
 # :copyright: Copyright (c) 2013 ftrack
 
-from __future__ import absolute_import
-
-from builtins import str
-from builtins import range
-from builtins import object
 import collections.abc
 import urllib.parse
 import threading

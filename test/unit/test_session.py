@@ -11,7 +11,7 @@ import json
 import random
 
 import pytest
-import mock
+from unittest import mock
 import arrow
 import requests
 import requests.utils

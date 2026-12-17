@@ -4,7 +4,7 @@
 import copy
 import uuid
 
-import mock
+from unittest import mock
 import pytest
 
 import ftrack_api.collection

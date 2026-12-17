@@ -1,10 +1,6 @@
 # :coding: utf-8
 # :copyright: Copyright (c) 2014 ftrack
 
-from __future__ import absolute_import
-from __future__ import unicode_literals
-
-from builtins import str
 import logging
 
 import collections.abc
