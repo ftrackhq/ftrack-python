@@ -65,14 +65,20 @@ jobs:
     runs-on: ubuntu-26.04
     name: Run tests (EL9, Python 3.11)
     container: rockylinux:9
+    permissions:
+      contents: read
     steps:
       - name: Install system packages
         run: dnf install -y git tar gzip python3.11 python3.11-pip
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Install uv
-        # setup-uv breaks the container PATH on EL9, so install with the system pip.
+        # The rockylinux image declares no PATH in its config. Once any step adds
+        # to GITHUB_PATH (setup-uv does), the runner runs later steps with PATH set
+        # to only those entries and they fail with `exec: "sh": executable file not
+        # found`. Installing uv with the system pip adds nothing to GITHUB_PATH.
         run: python3.11 -m pip install uv==0.11.6
       - name: Sync dependencies
         run: uv sync --all-groups --python /usr/bin/python3.11
@@ -84,30 +90,39 @@ jobs:
           FTRACK_API_KEY: ${{ secrets.FTRACK_API_KEY_UNITTEST }}
 
   run-tests-os:
-    # Windows and macOS are supported platforms but were never covered by CI.
-    # Non-blocking until the existing platform-specific failures are triaged.
+    # Windows and macOS are supported platforms. Windows also runs 3.11
+    # (CY2024-CY2025): before Python 3.13 its only dbm backend is dbm.dumb,
+    # which no other job exercises.
     runs-on: ${{ matrix.os }}
-    name: Run tests (${{ matrix.os }}, Python 3.13)
-    continue-on-error: true
+    name: Run tests (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        include:
+          - os: windows-2025
+            python-version: "3.11"
+          - os: windows-2025
+            python-version: "3.13"
+          - os: macos-26
+            python-version: "3.13"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Set up uv
         uses: astral-sh/setup-uv@caf0cab7a618c569241d31dcd442f54681755d39 # v3.2.4
         with:
           version: "0.11.6"
           enable-cache: false
-      - name: Set up Python
-        run: uv python install 3.13
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
       - name: Sync dependencies
-        run: uv sync --all-groups --python 3.13
+        run: uv sync --all-groups --python ${{ matrix.python-version }}
       - name: Run pytest
-        run: uv run --python 3.13 python -m pytest --disable-pytest-warnings
+        run: uv run --python ${{ matrix.python-version }} python -m pytest --disable-pytest-warnings
         env:
           FTRACK_SERVER: ${{ secrets.FTRACK_SERVER }}
           FTRACK_API_USER: ${{ secrets.FTRACK_API_USER }}
@@ -138,7 +153,7 @@ jobs:
   publish-test:
     name: Publish to PyPi (test)
     runs-on: ubuntu-26.04
-    needs: [run-tests, run-tests-el9, build]
+    needs: [run-tests, run-tests-el9, run-tests-os, build]
     if: startsWith(github.ref, 'refs/tags/v')
     environment:
       name: staging
@@ -169,7 +184,7 @@ jobs:
   publish-prod:
     name: Publish to PyPi (prod)
     runs-on: ubuntu-26.04
-    needs: [run-tests, run-tests-el9, build]
+    needs: [run-tests, run-tests-el9, run-tests-os, build]
     if: startsWith(github.ref, 'refs/tags/v')
     environment:
       name: production

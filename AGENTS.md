@@ -207,7 +207,7 @@ uvx twine check dist/*
 **GitHub Actions** (`.github/workflows/cicd.yml`):
 
 1. **check-formatting**: Black formatting validation
-2. **run-tests**: Matrix testing across Python 3.10-3.14 (VFX Reference Platform CY2023-CY2027), plus **run-tests-el9** (Rocky Linux 9 container, Python 3.11) and non-blocking **run-tests-os** (Windows, macOS, Python 3.13)
+2. **run-tests**: Matrix testing across Python 3.10-3.14 (VFX Reference Platform CY2023-CY2027), plus **run-tests-el9** (Rocky Linux 9 container, Python 3.11) and **run-tests-os** (Windows on Python 3.11 and 3.13, macOS on Python 3.13). Publishing waits for all three test jobs
 3. **build**: Package distribution build
 4. **publish-test**: Deploy to test.pypi.org (on tag push)
 5. **publish-prod**: Deploy to pypi.org (on tag push, production env)
