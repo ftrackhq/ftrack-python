@@ -180,35 +180,42 @@ def test_ensure_new_entity(session, unique_name):
 def test_ensure_entity_with_non_string_data_types(session, mocker):
     """Ensure entity against non-string data types, creating first."""
     datetime = arrow.get()
+    # CI runs this suite in several jobs at once against one server, as the same
+    # user and on the same task. A random duration keeps their timelogs apart, so
+    # the second ensure() below only matches the timelog created here.
+    duration = random.randint(1, 1000000)
 
     task = session.query("Task").first()
-    # if session.api_user contained '@', we'd need to work some more on queries.
-    user = session.query("User where username is {}".format(session.api_user)).first()
+    user = session.query('User where username is "{}"'.format(session.api_user)).first()
 
     first = session.ensure(
         "Timelog",
         {
             "start": datetime,
-            "duration": 10,
+            "duration": duration,
             "user_id": user["id"],
             "context_id": task["id"],
         },
     )
 
-    mocker.patch.object(session, "create")
+    try:
+        mocker.patch.object(session, "create")
 
-    session.ensure(
-        "Timelog",
-        {
-            "start": datetime,
-            "duration": 10,
-            "user_id": user["id"],
-            "context_id": task["id"],
-        },
-    )
+        session.ensure(
+            "Timelog",
+            {
+                "start": datetime,
+                "duration": duration,
+                "user_id": user["id"],
+                "context_id": task["id"],
+            },
+        )
 
-    assert first["start"] == datetime
-    assert first["duration"] == 10
+        assert first["start"] == datetime
+        assert first["duration"] == duration
+    finally:
+        session.delete(first)
+        session.commit()
 
 
 def test_ensure_entity_with_identifying_keys(session, unique_name):
