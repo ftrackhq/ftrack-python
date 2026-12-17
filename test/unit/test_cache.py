@@ -1,10 +1,6 @@
 # :coding: utf-8
 # :copyright: Copyright (c) 2015 ftrack
 
-import glob
-import os
-import uuid
-import tempfile
 import sys
 import pytest
 
@@ -24,22 +20,9 @@ def cache(request):
         cache = ftrack_api.cache.MemoryCache()
 
     elif request.param == "file":
-        cache_path = os.path.join(
-            tempfile.gettempdir(), "{0}.dbm".format(uuid.uuid4().hex)
+        cache = ftrack_api.cache.FileCache(
+            request.getfixturevalue("temporary_dbm_path")
         )
-
-        cache = ftrack_api.cache.FileCache(cache_path)
-
-        def cleanup():
-            """Cleanup."""
-            # Each dbm backend names its files differently: gdbm and dbm.sqlite3
-            # use the path as given, BSD DB (macOS) appends ".db", and dbm.dumb
-            # (the only backend on Windows before Python 3.13) writes ".dat",
-            # ".dir" and ".bak" files.
-            for path in glob.glob(glob.escape(cache_path) + "*"):
-                os.remove(path)
-
-        request.addfinalizer(cleanup)
 
     elif request.param == "serialised":
         cache = ftrack_api.cache.SerialisedCache(
@@ -203,10 +186,10 @@ def test_layered_cache_remove_at_depth():
     assert not cache.keys()
 
 
-def test_expand_references():
+def test_expand_references(temporary_dbm_path):
     """Test that references are expanded from serialized cache."""
 
-    cache_path = os.path.join(tempfile.gettempdir(), "{0}.dbm".format(uuid.uuid4().hex))
+    cache_path = temporary_dbm_path
 
     def make_cache(session, cache_path):
         """Create a serialised file cache."""

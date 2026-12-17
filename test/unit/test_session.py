@@ -32,9 +32,7 @@ def cache(request):
     if request.param == "memory":
         cache = None  # There is already a default Memory cache present.
     elif request.param == "persisted":
-        cache_path = os.path.join(
-            tempfile.gettempdir(), "{0}.dbm".format(uuid.uuid4().hex)
-        )
+        cache_path = request.getfixturevalue("temporary_dbm_path")
 
         cache = lambda session: ftrack_api.cache.SerialisedCache(
             ftrack_api.cache.FileCache(cache_path),
@@ -43,17 +41,6 @@ def cache(request):
             ),
             decode=session.decode,
         )
-
-        def cleanup():
-            """Cleanup."""
-            try:
-                os.remove(cache_path)
-            except OSError:
-                # BSD DB (Mac OSX) implementation of the interface will append
-                # a .db extension.
-                os.remove(cache_path + ".db")
-
-        request.addfinalizer(cleanup)
 
     return cache
 
