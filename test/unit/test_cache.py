@@ -1,6 +1,7 @@
 # :coding: utf-8
 # :copyright: Copyright (c) 2015 ftrack
 
+import glob
 import os
 import uuid
 import tempfile
@@ -31,12 +32,12 @@ def cache(request):
 
         def cleanup():
             """Cleanup."""
-            try:
-                os.remove(cache_path)
-            except OSError:
-                # BSD DB (Mac OSX) implementation of the interface will append
-                # a .db extension.
-                os.remove(cache_path + ".db")
+            # Each dbm backend names its files differently: gdbm and dbm.sqlite3
+            # use the path as given, BSD DB (macOS) appends ".db", and dbm.dumb
+            # (the only backend on Windows before Python 3.13) writes ".dat",
+            # ".dir" and ".bak" files.
+            for path in glob.glob(glob.escape(cache_path) + "*"):
+                os.remove(path)
 
         request.addfinalizer(cleanup)
 
