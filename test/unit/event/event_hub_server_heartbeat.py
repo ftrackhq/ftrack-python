@@ -63,9 +63,11 @@ def main(arguments=None):
 
     elif namespace.mode == "subscribe":
         session.event_hub.subscribe("topic={0}".format(namespace.topic), callback)
-        session.event_hub.wait(
-            duration=(((message_count - 1) * sleep_time_per_message) + 15)
-        )
+        # Return as soon as every message has arrived; the deadline is only
+        # reached on failure, so it can be generous for slow runners.
+        deadline = time.time() + ((message_count - 1) * sleep_time_per_message) + 60
+        while len(RECEIVED) < message_count and time.time() < deadline:
+            session.event_hub.wait(duration=1)
 
         if len(RECEIVED) != message_count:
             print(

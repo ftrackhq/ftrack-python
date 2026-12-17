@@ -1,9 +1,6 @@
 # :coding: utf-8
 # :copyright: Copyright (c) 2015 ftrack
 
-import os
-import uuid
-import tempfile
 import sys
 import pytest
 
@@ -23,22 +20,9 @@ def cache(request):
         cache = ftrack_api.cache.MemoryCache()
 
     elif request.param == "file":
-        cache_path = os.path.join(
-            tempfile.gettempdir(), "{0}.dbm".format(uuid.uuid4().hex)
+        cache = ftrack_api.cache.FileCache(
+            request.getfixturevalue("temporary_dbm_path")
         )
-
-        cache = ftrack_api.cache.FileCache(cache_path)
-
-        def cleanup():
-            """Cleanup."""
-            try:
-                os.remove(cache_path)
-            except OSError:
-                # BSD DB (Mac OSX) implementation of the interface will append
-                # a .db extension.
-                os.remove(cache_path + ".db")
-
-        request.addfinalizer(cleanup)
 
     elif request.param == "serialised":
         cache = ftrack_api.cache.SerialisedCache(
@@ -202,10 +186,10 @@ def test_layered_cache_remove_at_depth():
     assert not cache.keys()
 
 
-def test_expand_references():
+def test_expand_references(temporary_dbm_path):
     """Test that references are expanded from serialized cache."""
 
-    cache_path = os.path.join(tempfile.gettempdir(), "{0}.dbm".format(uuid.uuid4().hex))
+    cache_path = temporary_dbm_path
 
     def make_cache(session, cache_path):
         """Create a serialised file cache."""

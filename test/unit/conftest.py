@@ -1,6 +1,7 @@
 # :coding: utf-8
 # :copyright: Copyright (c) 2015 ftrack
 
+import glob
 import uuid
 import tempfile
 import shutil
@@ -56,6 +57,26 @@ def temporary_file(request):
 def temporary_image(request):
     """Return temporary file."""
     return _temporary_file(request, suffix=".jpg")
+
+
+@pytest.fixture()
+def temporary_dbm_path(request):
+    """Return a path for a dbm file cache and remove its files afterwards."""
+    path = os.path.join(tempfile.gettempdir(), "{0}.dbm".format(uuid.uuid4().hex))
+
+    def cleanup():
+        """Remove every file the dbm backend wrote.
+
+        Backends name their files differently: gdbm and dbm.sqlite3 use the
+        path as given, BSD DB (macOS) appends ".db", and dbm.dumb (the only
+        backend on Windows before Python 3.13) writes ".dat", ".dir" and ".bak".
+
+        """
+        for file_path in glob.glob(glob.escape(path) + "*"):
+            os.remove(file_path)
+
+    request.addfinalizer(cleanup)
+    return path
 
 
 @pytest.fixture()
